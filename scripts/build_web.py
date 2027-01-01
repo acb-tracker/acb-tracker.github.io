@@ -1,6 +1,9 @@
 """Build the browser edition into a static folder (default: web/dist), ready for GitHub Pages.
 
-    python3 scripts/build_web.py [OUT_DIR]
+    python3 scripts/build_web.py [OUT_DIR] [--moved-to https://new.address/]
+
+--moved-to builds the copy that stays at an old address: the full app, plus a banner on every page that says how to
+move the data to the new one.
 
 Everything the app needs is bundled in the output, so it loads only from its own address: no CDN or
 PyPI at run time (blockers, work networks and outages can't stop it, and no third party sees who uses
@@ -12,6 +15,7 @@ tampered download can't be published. Changing a version means updating its chec
 Output: index.html, bridge.js, app.js, app.css, acb.zip (the Python package with its templates),
 pyodide/ (Python for the browser + the packages it needs), wheels/ (pure-Python libraries), .nojekyll.
 """
+import argparse
 import base64
 import hashlib
 import io
@@ -24,7 +28,13 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "web" / "dist"
+_ap = argparse.ArgumentParser()
+_ap.add_argument("out", nargs="?", default=ROOT / "web" / "dist", type=Path)
+_ap.add_argument("--moved-to", default="")
+ARGS = _ap.parse_args()
+OUT = ARGS.out
+if ARGS.moved_to and not re.fullmatch(r"https?://[a-z0-9.:-]+/([A-Za-z0-9._-]+/)*", ARGS.moved_to):
+    raise SystemExit("--moved-to must be a full address ending with /, e.g. https://example.github.io/")
 CACHE = ROOT / "web" / ".cache"
 
 PYODIDE_VERSION = "0.28.3"
@@ -141,6 +151,8 @@ def main() -> None:
     html = html.replace("__WHEELS__", json.dumps(wheels)).replace("__ZIP_SHA__", hashlib.sha256(pkg).hexdigest())
     for name in ("app.js", "bridge.js"):         # the browser refuses a script of another version than this page
         html = html.replace(f"__SRI_{name}__", "sha256-" + base64.b64encode(hashlib.sha256(files[name]).digest()).decode())
+    if ARGS.moved_to:
+        html = html.replace("window.ACB_VERSION =", f"window.ACB_MOVED_TO = {json.dumps(ARGS.moved_to)}; window.ACB_VERSION =", 1)
     (OUT / "index.html").write_text(html)
     (OUT / ".nojekyll").write_text("")
     size = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())

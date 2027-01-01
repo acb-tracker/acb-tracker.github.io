@@ -137,6 +137,9 @@ dialog .body { padding: 16px; max-height: 70vh; overflow: auto; } dialog .foot {
   justify-content: center; padding: 8px 14px; background: var(--info-bg); color: var(--info); border-bottom: 1px solid var(--info);
   font-size: 14px; }
 .update-banner .muted { font-size: 12px; }
+.moved-banner { padding: 10px 16px; background: var(--info-bg); color: var(--text); border-bottom: 1px solid var(--info); font-size: 14px; }
+.moved-banner p, .moved-banner ol { margin: 0 0 6px; }
+.moved-banner ol { padding-left: 22px; }
 .dropzone.results { cursor: default; border-color: var(--warn, #b7791f); background: var(--surface); }
 .upload-results .up-item + .up-item { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
 .up-tally { font-size: 13px; margin-bottom: 4px; }
@@ -362,6 +365,7 @@ details.more ul { margin: 6px 0 0; padding-left: 18px; } details.more li { margi
 /* the whole menu fits without scrolling: it tightens on a short screen (tablet, small laptop) */
 @media (min-width: 861px) {
   body:has(> .demo-banner) .sidebar { height: calc(100dvh - 40px); }
+  body:has(> .moved-banner) .sidebar { height: calc(100dvh - var(--above, 0px)); }
   body:has(> .update-banner) .sidebar { top: 46px; height: calc(100dvh - 46px); }
 }
 @media (min-width: 861px) and (max-height: 780px) {

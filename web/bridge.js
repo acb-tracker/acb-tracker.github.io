@@ -269,8 +269,33 @@ async function render(url, { scroll = true } = {}) {
   }
   window.acbInit();
   if (newerVersion) showUpdateBanner();
+  showMovedBanner();
   if (scroll && !scrollToSection(section)) window.scrollTo(0, 0);
 }
+
+// ---------- a copy left at an old address (build_web.py --moved-to) ----------
+// Browsers keep data per address, so the app's data doesn't follow it to a new one. The copy at the old address still
+// works in full, and says on every page how to take the data along. Without ACB_MOVED_TO this does nothing.
+function showMovedBanner() {
+  const to = window.ACB_MOVED_TO;
+  if (!to || document.getElementById("moved-banner")) return;
+  const demo = !!document.querySelector(".demo-banner"), b = document.createElement("div");
+  b.id = "moved-banner"; b.className = "moved-banner"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "New address");
+  const link = `<a href="${to}" target="_blank" rel="noopener noreferrer">${to.replace(/^https:\/\/|\/$/g, "")}</a>`;
+  const open = `<a class="btn small" href="${to}" target="_blank" rel="noopener noreferrer">Open the new address</a>`;
+  b.innerHTML = `<p><b>ACB Tracker has moved to ${link}.</b>` + (!acb
+    ? " Your data is still here: open it below, then follow the steps to move it.</p>"
+    : demo
+      ? ` This is the demo. To move your own data, leave the demo first.</p><div class="row">${open}</div>`
+      : ` Your data is still here, but it doesn't follow by itself. No data yet? Just use the new address. To move:</p>
+         <ol><li>Download an encrypted backup.</li><li>At the new address, go to <b>Settings → Backup → Restore from a backup</b>.</li>
+           <li>Check your numbers there, then stop using this page: changes made here won't appear there. If you use the passphrase lock, turn it on again there.</li></ol>
+         <div class="row"><a class="btn small primary" href="/backup.zip">Download encrypted backup</a>${open}</div>`);
+  document.body.prepend(b);
+  const shell = document.querySelector(".shell");       // the side menu fits in what's left of the window
+  if (shell) document.body.style.setProperty("--above", shell.offsetTop + "px");
+}
+showMovedBanner();                                      // also while starting, and on the unlock screen
 
 // ---------- a newer version published while this tab is open ----------
 // The app's code is loaded once per visit: a tab left open keeps the version it started with. Check quietly (when

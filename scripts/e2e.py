@@ -478,6 +478,15 @@ def browser_edition(p) -> None:
         pg.wait_for_selector(".sidebar", timeout=300_000)
         check(not pg.is_visible("#update-banner"), "a newer version: banner, Reload loads it")
 
+        # the copy left at an old address (build_web.py --moved-to): a banner on every page, with the backup at hand
+        check(pg.locator("#moved-banner").count() == 0, "no moved banner in the normal build")
+        idx.write_text(idx.read_text().replace("window.ACB_VERSION =", 'window.ACB_MOVED_TO = "https://example.test/"; window.ACB_VERSION =', 1))
+        pg.reload()
+        ready()
+        check(pg.is_visible("#moved-banner >> text=example.test") and pg.is_visible("#moved-banner >> text=Download encrypted backup"),
+              "old address: the banner names the new one and offers the backup")
+        idx.write_text(idx.read_text().replace('window.ACB_MOVED_TO = "https://example.test/"; ', "", 1))
+
         # right after an update: an old script or an old app is never mixed with the new page
         old = b.new_context().new_page()
         served = {"app.js": 0, "acb.zip": 0}

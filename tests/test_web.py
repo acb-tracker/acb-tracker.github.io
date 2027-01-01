@@ -965,3 +965,12 @@ def test_reconcile_reads_their_memo_and_warns_when_it_disagrees(tmp_path):
     (p,) = rc.pairs
     assert p.status == "differs" and "Their memo says an ESPP purchase, but this row pairs with a purchase" in \
         " ".join(p.reasons)
+
+
+def test_a_backup_made_before_any_transaction_restores(tmp_path):
+    from acb.web.store import Store
+    old, new = Store(tmp_path / "old"), Store(tmp_path / "new")
+    old.set_year(2025, notes="made-up note")
+    assert not old.journal_path.exists()
+    assert new.restore_zip(old.backup_zip()) == 0
+    assert new.years()["2025"]["notes"] == "made-up note"

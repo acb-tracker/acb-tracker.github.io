@@ -1935,8 +1935,9 @@ class Store:
         except zipfile.BadZipFile:
             raise ValueError("This file is not an ACB Tracker backup (not a zip file).")
         names = z.namelist()
-        if "journal.csv" not in names or "ACB_BACKUP.txt" not in names:
-            raise ValueError("This zip is not an ACB Tracker backup (journal.csv or ACB_BACKUP.txt missing).")
+        # No journal.csv: backed up before any transaction was added (e.g. only files waiting for review).
+        if "ACB_BACKUP.txt" not in names:
+            raise ValueError("This zip is not an ACB Tracker backup (ACB_BACKUP.txt missing).")
         for n in names:                                     # refuse paths escaping the data folder
             if n.startswith(("/", "\\")) or ".." in Path(n.replace("\\", "/")).parts:
                 raise ValueError(f"Unsafe path in backup: {n}")
@@ -1950,7 +1951,8 @@ class Store:
             shutil.rmtree(tmp, ignore_errors=True)
             raise ValueError("This backup could not be unpacked; your current data was not changed.")
         try:                                                # a backup whose journal can't be read would lock you out
-            journal.read(tmp / "journal.csv")
+            if (tmp / "journal.csv").exists():
+                journal.read(tmp / "journal.csv")
         except journal.JournalError as e:
             shutil.rmtree(tmp, ignore_errors=True)
             raise ValueError(f"This backup's transactions can't be read ({e}); your current data was not changed.")
