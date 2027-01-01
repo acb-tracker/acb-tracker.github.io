@@ -248,9 +248,9 @@ def create_app(data_dir: str | Path = "data", fx=None, password: str | None = No
         snap = services.snapshot(store, fx)
         years = services.years_in(snap)
         ystat = store.years()
-        data = services.PageData(store, snap)       # files read once for the health check and every year card
+        data = services.PageData(store, snap)       # files read once for the health check and every year
         year_cards = []
-        for y in years[:6]:
+        for y in years:
             items = services.checklist(store, snap, y, data)
             year_cards.append({"year": y, "level": services.year_level(items),
                                "status": ystat.get(str(y), {}).get("status", "Not started"),
@@ -263,7 +263,8 @@ def create_app(data_dir: str | Path = "data", fx=None, password: str | None = No
                     issues=services.issue_badge(store, lambda: snap, items=h),
                     series=script_json(services.series(snap)), year_cards=year_cards,
                     imports=list(reversed(data.imports))[:8], pending=len(data.pending), settings=snap.settings,
-                    usd=services.usd_view(snap, fx), sellable=services.sellable(snap), this_year=date.today().year, YEAR_STATUSES=YEAR_STATUSES,
+                    usd=services.usd_view(snap, fx), sellable=services.sellable(snap), this_year=(today := date.today()).year,
+                    main_year=services.main_year(store, snap, today), rules=services.rules_used(snap.settings),
                     daily={sym: services.daily_ledger(snap, sym) for sym, r in snap.results.items() if r.shares})
 
     def filter_rows(year=None, symbol="", kind="", undocumented=0, q="", stc=0, until="", month=None, dup=0) -> dict:
@@ -467,6 +468,19 @@ def create_app(data_dir: str | Path = "data", fx=None, password: str | None = No
         if rec["diff"] == 0 and rec["total"]:
             quickstart.record_check(store, rec["symbol"], rec["total"])
         return page(request, "holdings.html", snap=snap, rec=rec, broker=broker)
+
+    @app.post("/api/holdings/{symbol}/check")
+    async def check_holding(symbol: str, request: Request):
+        """Dashboard: the broker's share count against the app's. A match ticks the quick start step, as on the page above."""
+        qty = number((await body(request)).get("broker"), "Shares")
+        if qty is None:
+            raise HTTPException(400, "Type the number of shares your broker shows.")
+        rec = services.reconcile(services.snapshot(store, fx), symbol.upper(), qty)
+        if not rec:
+            raise HTTPException(404)
+        if rec["diff"] == 0 and rec["total"]:
+            quickstart.record_check(store, rec["symbol"], rec["total"])
+        return {"match": rec["diff"] == 0, "diff": f"{rec['diff'].normalize():+,f}"}
 
     @app.get("/ledger/{symbol}", response_class=HTMLResponse)
     def ledger_page(request: Request, symbol: str):

@@ -1,5 +1,22 @@
 [
   {
+    "date": "2027-01-01",
+    "items": [
+      {
+        "id": "simpler-dashboard",
+        "text": "A simpler dashboard: one table for all your tax years, and a plain explanation behind each “?”."
+      },
+      {
+        "id": "broker-count",
+        "text": "Check your share count in the Holdings table: type what your broker shows."
+      }
+    ],
+    "smaller": [
+      "“How it's calculated”, at the top of the dashboard, shows the rules your numbers use. A rule you changed from the default is always named there.",
+      "From January to April, the dashboard shows last year's gain and tax until you mark that year as filed."
+    ]
+  },
+  {
     "date": "2026-12-22",
     "fixes": [
       {

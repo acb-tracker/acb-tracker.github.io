@@ -19,7 +19,7 @@ from ..income import merger_tax, summarize as income_summary, summarize_merger_t
 from ..models import ACQUISITIONS, Kind, Txn
 from ..oddities import PLAN_DATES
 from ..oddities import day_text as _day
-from .store import DONE_STATUSES, Store
+from .store import DEFAULT_SETTINGS, DONE_STATUSES, Store
 
 ZERO = Decimal(0)
 
@@ -171,6 +171,31 @@ def provisional_detail(items: list[tuple[Txn, date]]) -> str:
 def years_in(snap: Snapshot) -> list[int]:
     ys = {t.date.year for t in snap.txns} | {d.tax_year for r in snap.results.values() for d in r.dispositions}
     return sorted(ys, reverse=True)
+
+
+def main_year(store: Store, snap: Snapshot, today: date) -> int:
+    """The tax year the dashboard puts first: last year until it's filed or April ends, then the current one."""
+    last = today.year - 1
+    filed = store.years().get(str(last), {}).get("status") in DONE_STATUSES
+    return last if today.month <= 4 and not filed and last in years_in(snap) else today.year
+
+
+def rules_used(settings: dict) -> list[dict]:
+    """The calculation settings in plain words, for the dashboard: {"name", "value", "detail", "changed"}, where
+    "changed" means not the app's default."""
+    rule = lambda key, name, on, off, detail: {
+        "name": name, "value": on if settings[key] else off, "detail": detail,
+        "changed": bool(settings[key]) != DEFAULT_SETTINGS[key]}
+    return [
+        rule("designate_47_3", "Vest-date cost for shares sold soon after vesting", "On", "Off",
+             "Employee-plan shares sold within 30 days of getting them use their value on that day instead of your average "
+             "cost, if you didn't buy, sell or receive others in between. It's the s.47(3) designation."),
+        rule("superficial_loss", "Superficial-loss rule", "On", "Off",
+             "A loss is denied if you also get the same shares within 30 days before or after the sale and still hold them. "
+             "It's added to your ACB."),
+        rule("fx_settlement", "Exchange rate of purchases and sales", "Settlement date", "Trade date",
+             "The day whose Bank of Canada rate converts US dollars. Vests, ESPP purchases and dividends use their own day."),
+    ]
 
 
 def gains_by_year(snap: Snapshot) -> list[dict]:

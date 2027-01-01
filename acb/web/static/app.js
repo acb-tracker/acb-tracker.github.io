@@ -582,7 +582,7 @@ function initSymbolTabs() {
   };
   const pick = (sym) => { show(sym); $("#sym-charts")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
   for (const a of $$("[data-tab-link]")) a.addEventListener("click", (ev) => { ev.preventDefault(); pick(a.dataset.tabLink); });
-  // The whole row picks the chart; its own links (Check vs broker, Ledger) keep working.
+  // The whole row picks the chart; its own link and broker field keep working.
   for (const r of $$("tr.pickable[data-tab-row]")) r.addEventListener("click", (ev) => {
     if (ev.target.closest("a, button, input, details")) return;
     pick(r.dataset.tabRow);
@@ -689,6 +689,44 @@ async function saveVmware(ev) {
   const j = await api("POST", "/api/vmware-merger", body);
   toast(`Merger recorded (${j.added} transactions)`); setTimeout(() => go("/transactions"), 600);
 }
+// Holdings table: the broker's share count against the app's, as it's typed. Only the last answer counts.
+function initBrokerCheck() {
+  for (const input of $$("[data-broker-check]")) {
+    const out = input.nextElementSibling, sym = encodeURIComponent(input.dataset.brokerCheck); let timer, last = 0;
+    const check = async () => {
+      clearTimeout(timer);
+      const broker = input.value.trim(), mine = ++last;
+      if (!/\d/.test(broker) || !/^[\d.,\s]+$/.test(broker)) { out.textContent = broker ? "Not a number" : ""; return; }
+      const r = await api("POST", `/api/holdings/${sym}/check`, { broker: broker.replace(/\s/g, "") });
+      if (mine !== last) return;
+      const el = document.createElement(r.match ? "span" : "a");
+      el.className = "pill " + (r.match ? "ok" : "warn"); el.textContent = r.match ? "Match" : `${r.diff} · See why`;
+      if (!r.match) el.href = `/holdings/${sym}?broker=${encodeURIComponent(broker)}`;
+      out.replaceChildren(el);
+    };
+    input.addEventListener("input", () => { last++; out.textContent = ""; clearTimeout(timer); timer = setTimeout(check, 500); });
+    input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); check(); } });
+  }
+}
+// Explanations ("?" and "How it's calculated"): one open at a time, next to its button; closed by a click elsewhere,
+// Escape or scrolling the page.
+function closeExplain(focus = false) {
+  const b = $('[data-explain][aria-expanded="true"]'); if (!b) return;
+  b.setAttribute("aria-expanded", "false"); $("#" + b.dataset.explain).hidden = true;
+  if (focus) b.focus();
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest?.("[data-explain]");
+  if (!b) { if (!ev.target.closest?.(".explain")) closeExplain(); return; }
+  const open = b.getAttribute("aria-expanded") === "true";
+  closeExplain(); if (open) return;
+  const box = $("#" + b.dataset.explain), r = b.getBoundingClientRect();
+  box.hidden = false; b.setAttribute("aria-expanded", "true");
+  box.style.left = `${Math.max(12, Math.min(r.left - 20, document.documentElement.clientWidth - box.offsetWidth - 12))}px`;
+  box.style.top = `${Math.max(12, Math.min(r.bottom + 8, innerHeight - box.offsetHeight - 12))}px`;
+});
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeExplain(true); });
+window.addEventListener("scroll", () => closeExplain(), { passive: true });
 // "What if I sell?" card: latest rate on load, estimate on submit (nothing is saved).
 async function initWhatif() {
   const f = $("#whatif-form"); if (!f) return;
@@ -810,7 +848,7 @@ window.acbInit = () => {
   }
   initCharts(); initSymbolTabs(); localTimes(); versionTag(); whatsNew(); initAutoPost();
   $("#reset-form")?.addEventListener("submit", acbReset);
-  initWhatif(); initProvince();
+  initWhatif(); initProvince(); initBrokerCheck();
   const of = $("#opening-form");
   if (of) { of.addEventListener("input", openingPreview); of.addEventListener("submit", saveOpening); openingPreview(); }
   $("#vest-values-form")?.addEventListener("submit", async (ev) => {

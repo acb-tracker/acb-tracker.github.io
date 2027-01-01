@@ -344,7 +344,7 @@ def test_holdings_check_explains_the_share_count(client):
     for f in (EAC, BRK):
         iid = upload(c, f)
         c.post(f"/api/import/{iid}/accept", json={"rows": [r["row"] for r in staged(data, iid)["rows"] if r["include"]]})
-    assert "/holdings/ACME" in c.get("/").text
+    assert 'data-broker-check="ACME"' in c.get("/").text
     html = c.get("/holdings/ACME").text
     assert "RSU vests" in html and "Sold to cover tax at vest" in html and "ESPP purchases" in html
     assert "Moves between your accounts" in html and "Not counted" in html
@@ -488,7 +488,7 @@ def test_dashboard_holdings_table_picks_chart_and_past_holdings(client):
     assert 'data-tab-row="AAA" class="pickable"' in html and 'data-tab-link="BBB"' in html
     assert 'data-panel="OLD"' not in html and "Past holdings (1): OLD" in html    # sold out: folded away
     assert html.count('class="tab-panel"') == 2 and "AAA over time" in html
-    assert "OLD" in c.get("/").text.split("Realized gains by tax year")[1]         # its gain still counts
+    assert "OLD" in c.get("/").text.split("Tax years</h2>")[1]                     # its gain still counts
 
 
 def test_vest_summary_colours_tax_and_kept_shares_and_hide_amounts_toggle(client):
@@ -714,7 +714,7 @@ def test_excel_export_never_writes_formulas(client):
     assert "=1+1" in cells                          # still there, as text
 
 
-def test_dashboard_reads_the_shared_files_once_for_all_year_cards(client, monkeypatch):
+def test_dashboard_reads_the_shared_files_once_for_all_years(client, monkeypatch):
     from acb.web.store import Store
     c, _ = client
     for y in range(2019, 2026):
@@ -727,7 +727,7 @@ def test_dashboard_reads_the_shared_files_once_for_all_year_cards(client, monkey
         real = getattr(Store, name)
         monkeypatch.setattr(Store, name, lambda self, _r=real, _n=name: calls.__setitem__(_n, calls[_n] + 1) or _r(self))
     assert c.get("/").status_code == 200
-    assert calls["documents"] == 1 and calls["drip"] <= 2     # not once per year card (6 of them here)
+    assert calls["documents"] == 1 and calls["drip"] <= 2     # not once per year (7 of them here)
 
 
 def test_upload_says_why_a_file_brought_nothing_and_can_remove_it(client, monkeypatch):

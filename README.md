@@ -23,7 +23,7 @@ Your files and numbers stay on your device. To look around first, choose **Or ex
 2. Follow **Quick start** in the menu. Pick your province and brokers, and it shows which files to download and where to
    click on each broker's site.
 3. Drop the files in and review what was read. No new transaction is added until you accept it.
-4. Compare the share count with your broker's. If they match, your history is complete.
+4. In the dashboard's Holdings table, type the share count your broker shows. If it matches, your history is complete.
 5. Download a backup.
 
 **Missing your older history?** Choose **Start from a known ACB**: enter your shares and their total cost on a date, then

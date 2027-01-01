@@ -153,7 +153,7 @@ def browser_edition(p) -> None:
 
         pg.click("text=② Or explore with demo data")
         pg.wait_for_selector(".demo-banner", timeout=180_000)
-        check(pg.is_visible("text=Realized gains by tax year"), "demo portfolio dashboard")
+        check(pg.is_visible("h2:text-is('Tax years')"), "demo portfolio dashboard")
         pg.screenshot(path=str(OUT / "browser-2-demo.png"))
         in_view = """id => { const e = document.getElementById(id); if (!e) return false;
             const y = e.getBoundingClientRect().top; return y >= -1 && y < innerHeight - 40; }"""
@@ -370,14 +370,27 @@ def browser_edition(p) -> None:
         pg.wait_for_selector("#whatif-result:not([hidden])", timeout=60_000)
         check("200.00" in pg.inner_text("#whatif-result"), "what-if sale: 4 × 150 − ACB 400 = gain 200")
 
+        count = '[data-broker-check="E2EX"]'
+        pg.fill(count, "10")
+        pg.wait_for_selector(f"{count} + span >> text=Match", timeout=60_000)
+        pg.fill(count, "7")
+        pg.wait_for_selector(f"{count} + span a:text-is('-3 · See why')", timeout=60_000)
+        step("the broker's share count is compared in the holdings table")
+        pg.click("text=How it's calculated")
+        check("Superficial-loss rule" in pg.inner_text("#ex-rules"), "How it's calculated lists the rules used")
+        pg.click('[data-explain="ex-per-share"]')
+        check(pg.is_visible("#ex-per-share") and pg.is_hidden("#ex-rules"), "one explanation is open at a time")
+        pg.keyboard.press("Escape")
+        check(pg.is_hidden("#ex-per-share"), "Escape closes an explanation")
+
         pg.evaluate("acbGo('/years/2025')")
         pg.wait_for_selector("text=Audit package")
         pg.click("button:has-text('Mark as filed')")
         pg.wait_for_selector("text=You'll be told if the numbers change", timeout=60_000)
         pg.evaluate("acbGo('/')")
-        pg.wait_for_selector(".year-card", timeout=60_000)
-        cards = pg.eval_on_selector_all(".year-card", "els => els.map(e => e.innerText.replace(/\\s+/g, ' '))")
-        check(any(c.startswith("2025 Needs fixing Filed ") for c in cards),
+        pg.wait_for_selector("table.years", timeout=60_000)
+        cards = pg.eval_on_selector_all("table.years tr", "els => els.map(e => e.innerText.replace(/\\s+/g, ' '))")
+        check(any(c.startswith("2025 ") and "Filed " in c and "Needs fixing" in c for c in cards),
               f"a filed year shows its date, and still its error (a sale without shares) {cards}")
         pg.evaluate("acbGo('/years/2025')")
         pg.wait_for_selector("text=Audit package")

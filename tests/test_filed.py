@@ -26,7 +26,7 @@ def app(tmp_path):
 
 def card(c, year):
     html = c.get("/").text
-    return html.split(f'href="/years/{year}">{year}</a>')[1].split('class="card year-card"')[0]
+    return html.split(f'href="/years/{year}">{year}</a>')[1].split('</tr>')[0]
 
 
 def file(c, year=2025, **k):
@@ -48,7 +48,7 @@ def test_a_later_change_is_reported_until_kept(app):
     file(c)
     row("2025-05-05", "SELL", 10, 40)
     text = card(c, 2025)
-    assert "Changed since filed" in text and "Filed: C$200.00" in text and "Now: C$500.00" in text
+    assert "Changed since filed" in text and "filed C$200.00, now C$500.00" in text and "/api/years/2025/keep" in text
     page = c.get("/years/2025").text
     assert 'id="filed-changes"' in page and "Proceeds" in page
     c.post("/api/years/2025", json={"status": "Filed", "notes": "hello"})        # saving notes doesn't hide it
@@ -114,7 +114,7 @@ def test_a_message_can_be_reviewed_and_comes_back_when_it_changes(app):
     assert "Mark as reviewed" in c.get("/years/2025").text
     for i in warn:
         assert c.post("/api/years/2025/review", json={"key": i["key"]}).status_code == 200
-    assert services.year_level(items()) == "ok" and "No issues" in card(c, 2025)
+    assert services.year_level(items()) == "ok" and "To review" not in card(c, 2025)
     assert "Undo" in c.get("/years/2025").text
     c.post("/api/years/2025/review", json={"key": warn[0]["key"], "undo": True})
     assert services.year_level(items()) == "warn"
@@ -127,4 +127,4 @@ def test_empty_years(app):
     c, st, row = app
     assert "Nothing to report" in card(c, 2022) and "Nothing to report" not in card(c, 2025)
     st.add({"date": "2024-03-01", "kind": "VEST", "symbol": "BIGC", "qty": "1000", "price": "200", "currency": "USD"})
-    assert "form T1135 is probably required" in card(c, 2024)
+    assert "T1135 probably required" in card(c, 2024) and "Nothing" not in card(c, 2024)
