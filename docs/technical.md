@@ -76,6 +76,9 @@ ignores `data/`, `demo-data/` and `private_samples/`. After cloning, also turn o
 git config core.hooksPath scripts/git-hooks
 ```
 
+It refuses PDF, Excel, CSV, zip and backup files, except the made-up CSV files in `tests/fixtures/`. It checks file names, not
+what's inside, so still look for real figures yourself. Claude Code sessions turn it on by themselves.
+
 **Tests**
 
 ```bash
