@@ -173,6 +173,17 @@ def years_in(snap: Snapshot) -> list[int]:
     return sorted(ys, reverse=True)
 
 
+def recent_imports(imports: list[dict], most: int = 8) -> list[dict]:
+    """The latest files that changed the data, newest first: transactions added, or figures of others completed or
+    corrected. The Import page lists every file; those waiting for review are in the health check."""
+    def changed(i: dict) -> bool:
+        if "changed" in i:
+            return bool(i["changed"])
+        text = str((i.get("outcome") or {}).get("message", "")) + " ".join((i.get("outcome") or {}).get("lines") or [])
+        return "filled in." in text or "corrected to" in text           # imported before "changed" was noted
+    return [i for i in reversed(imports) if i["status"] == "accepted" and (i["added"] or changed(i))][:most]
+
+
 def main_year(store: Store, snap: Snapshot, today: date) -> int:
     """The tax year the dashboard puts first: last year until it's filed or April ends, then the current one."""
     last = today.year - 1

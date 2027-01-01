@@ -74,6 +74,19 @@ def test_broker_count_in_the_table(app):
     assert ask("").status_code == 400 and ask("abc").status_code == 400 and ask("5", "NOPE").status_code == 404
 
 
+def test_recent_imports_are_the_files_that_changed_something():
+    rec = lambda name, status="accepted", added=(), **k: {"filename": name, "status": status, "added": list(added), **k}
+    said = lambda message, *lines: {"kind": "completed", "message": message, "lines": list(lines)}
+    imports = [rec("first.csv", added=["a"]), rec("fees.pdf", changed=1), rec("proof.pdf", changed=0, outcome=said("Sale: already complete.")),
+               rec("old-fees.pdf", outcome=said("Sale of 3 ACME on Mar 3, 2025: fees US$0.10 filled in.")),
+               rec("old-date.pdf", outcome=said("Already there.", "Date corrected to Mar 15, 2025 (the year-end report said Mar 14, 2025).")),
+               rec("old-proof.pdf", outcome=said("Sale of 3 ACME on Mar 3, 2025: already complete.")),
+               rec("waiting.csv", "staged"), rec("scan.pdf", "stored"), rec("dropped.csv", "discarded"), rec("same-again.csv", changed=0)]
+    names = lambda *a: [i["filename"] for i in services.recent_imports(*a)]
+    assert names(imports) == ["old-date.pdf", "old-fees.pdf", "fees.pdf", "first.csv"]
+    assert names([rec(f"{n}.csv", added=["a"]) for n in range(9)] + [rec("scan.pdf", "stored")] * 9) == [f"{n}.csv" for n in range(8, 0, -1)]
+
+
 def test_every_year_is_in_the_table(app):
     c, _, row = app
     for y in range(2015, 2024):

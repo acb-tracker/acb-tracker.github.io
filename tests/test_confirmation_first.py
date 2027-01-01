@@ -47,7 +47,7 @@ def test_the_confirmation_takes_the_place_of_the_report(st, monkeypatch):
     acb = services.snapshot(st, FX).results["AVGO"].acb
     rec = stage(st, monkeypatch, conf(), "c.pdf")
     assert rec["status"] == "accepted" and "Mar 15, 2025 (the year-end report said Mar 14, 2025)" in rec["outcome"]["lines"][0]
-    assert "priority over the year-end report" in rec["outcome"]["message"]
+    assert "priority over the year-end report" in rec["outcome"]["message"] and rec["changed"] == 1
     assert vests(st) == BOTH and names(st, 46) == ["c.pdf", "ye.pdf"]
     assert "trans. no. 5A5AAA" in next(t.note for t in st.txns() if t.qty == 46)
     assert services.snapshot(st, FX).results["AVGO"].acb == acb                 # same shares and value
@@ -143,7 +143,7 @@ def test_another_award_is_not_taken_for_it(st, monkeypatch):
 def test_the_same_confirmation_again_has_nothing_to_review(st, monkeypatch):
     take(st, stage(st, monkeypatch, conf(), "c.pdf"))
     rec = stage(st, monkeypatch, conf(), "copy of c.pdf")
-    assert rec["status"] == "accepted" and rec["outcome"]["kind"] == "completed" and len(vests(st)) == 1
+    assert rec["status"] == "accepted" and rec["outcome"]["kind"] == "completed" and len(vests(st)) == 1 and rec["changed"] == 0
     st.delete(st.txns()[0].source, "mine")
     assert stage(st, monkeypatch, conf(), "c3.pdf")["rows"][0]["status"] == "deleted_before" and vests(st) == []
 

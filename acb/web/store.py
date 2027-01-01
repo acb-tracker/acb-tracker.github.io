@@ -117,6 +117,11 @@ def completed_message(updates: list[tuple[str, dict, str]], proof: list[str], ex
             + ("it" if len(lines) == 1 else "them") + " as proof."}
 
 
+def _changed(updates: list[tuple[str, dict, str]], took: dict[str, dict]) -> int:
+    """How many transactions already there a file gave other figures (a file only kept as proof changes none)."""
+    return len({u[0] for u in updates}) + sum(bool(x["changed"]) for x in took.values())
+
+
 def took_over_message(took: list[dict]) -> dict:
     """A file whose vests were all in from Schwab's copy: already done, one line per vest."""
     n, changed = len(took), sum(x["changed"] for x in took)
@@ -597,6 +602,7 @@ class Store:
         rec = {"id": uuid.uuid4().hex[:10], "filename": _safe_name(filename), "doc": doc_hash, "format": fmt,
                "created": _now(), "status": status,
                "warnings": warnings, "text": text[:200000], "rows": rows, "added": [], "skipped": 0,
+               "changed": _changed(m.updates, took),
                "years": quickstart.years_of(fmt or "", rows, text, _safe_name(filename)),
                "outcome": outcome, "replaces": replaces, "copy_dates": copy_dates, "reduced": m.reduced,
                "known": {**m.known, **{s: x["why"] for s, x in took.items()}},
@@ -1023,7 +1029,8 @@ class Store:
             if not took:
                 continue
             lines += [x["line"] for x in took.values()]
-            rec.update(replaces=replaces, copy_dates=dates, took=sorted({*rec.get("took", []), *took}))
+            rec.update(replaces=replaces, copy_dates=dates, took=sorted({*rec.get("took", []), *took}),
+                       changed=rec.get("changed", 0) + _changed([], took))
             rec["known"] = {**rec.get("known", {}), **{s: x["why"] for s, x in took.items()}}
             rec["known_match"] = {**rec.get("known_match", {}), **{s: [x.get("match", s)] for s, x in took.items()}}
             rec["warnings"] = [w for w in rec["warnings"] if "Schwab's copy" not in w]
@@ -1724,15 +1731,16 @@ class Store:
             r["result"] = "added" if src in added else "already" if src in ticked or there or r.get("ask") else "skipped"
             if r["result"] == "already":
                 r["match"] = repeats.get(src) or r.get("match", [])
+        confirmed: dict[str, dict] = {}
         if rec["format"] == "fidelity-rsu-confirmation":      # already in from a file accepted since the upload
             left = [r for r in rec["rows"] if r["result"] == "already"]
             for r in left:
                 r["status"] = "already_imported"
-            self._confirm_vests(left, [journal.row_to_txn(r["row"]) for r in left], rec["doc"], rec["filename"])
+            confirmed = self._confirm_vests(left, [journal.row_to_txn(r["row"]) for r in left], rec["doc"], rec["filename"])
         already = sum(r["result"] == "already" for r in rec["rows"]) + len(rec.get("left_out", []))
         rec.update(already=already, replaced=len(replaced), not_added=sum(r["result"] == "skipped" for r in rec["rows"]))
         rec.update(status="accepted", added=added, skipped=len(rec["rows"]) - len(added), accepted_at=_now(),
-                   late_duplicates=late_dupes)
+                   late_duplicates=late_dupes, changed=rec.get("changed", 0) + _changed(m.updates, confirmed))
         self._write_json(f"staging/{import_id}.json", rec)
         self._save_import({k: v for k, v in rec.items() if k not in NOT_IN_SUMMARY} | {"proposed": len(rec["rows"])})
         self.log("import.accept", id=import_id, filename=rec["filename"], added=added, replaced=len(replaced))

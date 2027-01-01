@@ -163,6 +163,7 @@ def test_year_end_fills_rebuilt_espp_adds_unsold_shares_and_later_summaries_dont
     again = stage(_year_end(), "year-end-2024-copy.pdf")      # the same report again: nothing more
     assert not [r for r in again["rows"] if r["status"] == "new"]
     assert again["outcome"]["kind"] == "completed" and "already complete" in again["outcome"]["message"]
+    assert again["changed"] == 0                              # kept as proof: not a recent import on the dashboard
     later = LINES.replace("Apr-09-2025", "Feb-03-2026").replace("25.0000\n$2,500.00\n$4,000.00", "31.0000\n$3,100.00\n$4,960.00")
     rec = stage(later, "summary-2026.pdf")                    # the other 31 sold in 2026: the sale only
     assert sum(t.qty for t in st.txns() if t.kind == Kind.ESPP) == 56
@@ -371,6 +372,8 @@ def test_sale_confirmation_that_only_completes_a_sale_says_so_in_the_upload_box(
     assert out["kind"] == "completed" and rec["status"] == "accepted"
     assert out["title"] in ("Sale completed", "2 sales completed")
     assert "filled in" in out["message"] and "fees US$" in out["message"]
+    from acb.web import services
+    assert rec["changed"] == 1 and services.recent_imports(st.imports())[0]["filename"] == "confs.pdf"
     import pytest
     with pytest.raises(ValueError):
         st.accept(rec["id"], [])

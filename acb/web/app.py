@@ -262,7 +262,7 @@ def create_app(data_dir: str | Path = "data", fx=None, password: str | None = No
                     has_data=bool(snap.txns), health=(h := services.health(store, snap, data)),
                     issues=services.issue_badge(store, lambda: snap, items=h),
                     series=script_json(services.series(snap)), year_cards=year_cards,
-                    imports=list(reversed(data.imports))[:8], pending=len(data.pending), settings=snap.settings,
+                    imports=services.recent_imports(data.imports), any_import=bool(data.imports), pending=len(data.pending), settings=snap.settings,
                     usd=services.usd_view(snap, fx), sellable=services.sellable(snap), this_year=(today := date.today()).year,
                     main_year=services.main_year(store, snap, today), rules=services.rules_used(snap.settings),
                     daily={sym: services.daily_ledger(snap, sym) for sym, r in snap.results.items() if r.shares})

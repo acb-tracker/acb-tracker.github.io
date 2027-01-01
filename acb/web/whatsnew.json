@@ -16,6 +16,7 @@
       }
     ],
     "smaller": [
+      "Recent imports, on the dashboard, lists only the files that changed your data. Every file is still on the Import page.",
       "“How it's calculated”, at the top of the dashboard, shows the rules your numbers use. A rule you changed from the default is always named there.",
       "From January to April, the dashboard shows last year's gain and tax until you mark that year as filed."
     ]

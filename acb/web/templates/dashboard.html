@@ -190,14 +190,13 @@
 </table></div>
 <p class="muted" style="font-size:12px">Estimated tax is a rough guide: {{ (settings.inclusion_rate|float * 100)|round|int }}% of the gain × {{ (settings.marginal_rate|float * 100)|round(2) }}%, your marginal rate from Settings. Proceeds, ACB, fees and denied losses are on each year's page.</p>
 
-<h2>Recent imports</h2>
+<div class="section-head"><h2 id="recent-imports">Recent imports</h2><span class="muted" style="font-size:13px">Files that changed your data · <a href="/import#history">all files</a></span></div>
 <div class="tablewrap stack"><table class="files">
-  <tr class="heads"><th>When</th><th>File</th><th>Type</th><th>Status</th><th class="n">Added</th></tr>
+  <tr class="heads"><th>When</th><th>File</th><th>Type</th><th>Result</th></tr>
   {% for i in imports %}<tr><td>{{ i.created[:16].replace("T", " ") }}</td>
-    <td>{% if i.status == "staged" %}<a href="/import/{{ i.id }}?from=dashboard">{{ i.filename }}</a>{% else %}<a href="/documents/{{ i.doc }}" target="_blank">{{ i.filename }}</a>{% endif %}</td>
-    <td>{{ i.format }}</td><td>{% if i.status == "staged" %}{{ status("warn", "Waiting for review") }}{% else %}{{ i.status }}{% endif %}</td>
-    <td class="n"><span class="cell-label">Added</span>{{ i.added|length }}</td></tr>
-  {% else %}<tr><td colspan="5" class="muted">Nothing imported yet. <a href="/import">Import a file</a>.</td></tr>{% endfor %}
+    <td><a href="/documents/{{ i.doc }}" target="_blank">{{ i.filename }}</a></td>
+    <td>{{ i.format }}</td><td>{{ status("ok", i.added|length ~ " added" if i.added else "Completed others") }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">{% if any_import %}No file changed your data yet. <a href="/import#history">See all files</a>.{% else %}Nothing imported yet. <a href="/import">Import a file</a>.{% endif %}</td></tr>{% endfor %}
 </table></div>
 {% endif %}
 <div class="explain" id="ex-rules" role="dialog" aria-label="How it's calculated" hidden><b>How it's calculated</b>
