@@ -22,7 +22,7 @@
   <span class="spacer"></span><span class="muted">{{ txns|length }} shown</span>
 </form>
 
-<div class="tablewrap"><table>
+<div class="tablewrap stack labels"><table class="rows">
   <tr><th>Date</th><th>Type</th><th>Symbol</th><th class="n">Qty</th><th class="n" title="Shares of this security after the row, as the calculation counts them (whole history, whatever the filters)">Holding after</th><th class="n">Price</th><th class="n">Fees</th>
     <th class="n">Amount</th><th>Cur.</th><th>Account</th><th>Note</th><th>Docs</th><th></th></tr>
   {% set ns = namespace(marks="") %}

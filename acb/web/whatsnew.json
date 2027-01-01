@@ -9,6 +9,10 @@
       {
         "id": "broker-count",
         "text": "Check your share count in the Holdings table: type what your broker shows."
+      },
+      {
+        "id": "phone-layout",
+        "text": "Easier on a phone: tables are now cards that fit the screen. Tap a transaction for its details."
       }
     ],
     "smaller": [

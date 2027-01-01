@@ -689,6 +689,23 @@ async function saveVmware(ev) {
   const j = await api("POST", "/api/vmware-merger", body);
   toast(`Merger recorded (${j.added} transactions)`); setTimeout(() => go("/transactions"), 600);
 }
+// On a phone, each row of these tables is a card (app.css): name its cells after their columns, and mark what to leave out.
+function initStacks() {
+  for (const table of $$(".stack.labels table")) {
+    const rows = [...table.rows], heads = []; if (!rows.length) continue;
+    rows[0].classList.add("heads");
+    for (const th of rows[0].cells) for (let i = 0; i < th.colSpan; i++) heads.push(th.textContent.trim());
+    for (const row of rows.slice(1)) {
+      let col = 0;
+      if (row.cells.length === 1 && row.cells[0].colSpan > 1) row.classList.add(row.cells[0].tagName === "TH" ? "group-row" : "full-row");
+      for (const cell of row.cells) {
+        if (cell.colSpan === 1 && heads[col]) cell.dataset.label = heads[col];
+        if (/^—?$/.test(cell.textContent.trim()) && !cell.querySelector("svg, button, input")) cell.classList.add("blank");
+        col += cell.colSpan;
+      }
+    }
+  }
+}
 // Holdings table: the broker's share count against the app's, as it's typed. Only the last answer counts.
 function initBrokerCheck() {
   for (const input of $$("[data-broker-check]")) {
@@ -848,7 +865,7 @@ window.acbInit = () => {
   }
   initCharts(); initSymbolTabs(); localTimes(); versionTag(); whatsNew(); initAutoPost();
   $("#reset-form")?.addEventListener("submit", acbReset);
-  initWhatif(); initProvince(); initBrokerCheck();
+  initWhatif(); initProvince(); initBrokerCheck(); initStacks();
   const of = $("#opening-form");
   if (of) { of.addEventListener("input", openingPreview); of.addEventListener("submit", saveOpening); openingPreview(); }
   $("#vest-values-form")?.addEventListener("submit", async (ev) => {

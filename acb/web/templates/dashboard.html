@@ -93,21 +93,21 @@
 {% macro breakeven(rate) %}Estimate of your current break-even price: selling above it is a capital gain, below it a capital loss, before fees. It's your ACB per share at the latest Bank of Canada rate{% if rate %} ({{ "%.4f"|format(rate) }}){% endif %}, so it moves a little every day.{% endmacro %}
 <div class="section-head"><h2>Holdings</h2>{% set u0 = (usd.values()|list)[0] if usd else {} %}
   {% if u0.rate %}<span class="muted" style="font-size:13px">Break-even price at the latest Bank of Canada rate, {{ "%.4f"|format(u0.rate) }}</span>{% endif %}</div>
-<div class="tablewrap" id="holdings-table"><table>
-  <tr><th>Security</th><th class="n">Shares</th><th class="n">Total ACB (CAD)</th><th class="n">ACB / share (CAD){{ what("ex-per-share", "ACB per share") }}</th>
+<div class="tablewrap stack" id="holdings-table"><table>
+  <tr class="heads"><th>Security</th><th class="n">Shares</th><th class="n">Total ACB (CAD)</th><th class="n">ACB / share (CAD){{ what("ex-per-share", "ACB per share") }}</th>
     <th class="n">Break-even (≈ US$){{ what("ex-break-even", "the break-even price") }}</th>
     <th title="ACB per share over time">Trend</th><th>Broker shows</th><th></th></tr>
   {% for sym, r in held %}{% set u = usd.get(sym, {}) %}
   <tr data-tab-row="{{ sym }}"{% if held|length > 1 %} class="pickable" title="Show {{ sym }} over time"{% endif %}><td><a href="#" data-tab-link="{{ sym }}" class="sym-link" aria-controls="sym-charts">{{ badge(sym, loop.index0) }}<span><b>{{ sym }}</b>
       <small class="muted nowrap">since {{ r.ledger[0].txn.date if r.ledger else "—" }}</small></span></a></td>
-    {% if r.missing_shares %}<td class="n neg" title="In the red: {{ r.missing_shares|qty }} sold share(s) have no recorded purchase, so ACB is understated and gains overstated. See the health check above.">{{ r.net_shares|qty }} {{ icon("error", 14, "missing history") }}</td>
-    {% else %}<td class="n">{{ r.shares|qty }}</td>{% endif %}
-    <td class="n"><b>{{ r.acb|money }}</b></td><td class="n">{{ r.acb_per_share|money }}</td>
-    <td class="n muted">{% if u.now_ps is not none %}<span title="{{ breakeven(u.rate) }}">US${{ u.now_ps|money }}</span>{% else %}—{% endif %}</td>
+    {% if r.missing_shares %}<td class="n neg" title="In the red: {{ r.missing_shares|qty }} sold share(s) have no recorded purchase, so ACB is understated and gains overstated. See the health check above."><span class="cell-label">Shares</span><span>{{ r.net_shares|qty }} {{ icon("error", 14, "missing history") }}</span></td>
+    {% else %}<td class="n"><span class="cell-label">Shares</span>{{ r.shares|qty }}</td>{% endif %}
+    <td class="n"><span class="cell-label">Total ACB (CAD)</span><b>{{ r.acb|money }}</b></td><td class="n"><span class="cell-label">ACB / share (CAD){{ what("ex-per-share", "ACB per share") }}</span>{{ r.acb_per_share|money }}</td>
+    <td class="n muted"><span class="cell-label">Break-even (≈ US$){{ what("ex-break-even", "the break-even price") }}</span>{% if u.now_ps is not none %}<span title="{{ breakeven(u.rate) }}">US${{ u.now_ps|money }}</span>{% else %}—{% endif %}</td>
     <td class="spark-cell">{{ sparkline(r.ledger|map(attribute="acb_per_share")|list, label=sym ~ " ACB per share over time") }}</td>
-    <td><div class="broker-check"><input inputmode="decimal" placeholder="Shares" autocomplete="off" data-broker-check="{{ sym }}"
+    <td class="check-cell"><span class="cell-label">Broker shows</span><div class="broker-check"><input inputmode="decimal" placeholder="Shares" autocomplete="off" data-broker-check="{{ sym }}"
       aria-label="{{ sym }}: shares your broker shows today, all your accounts together" title="Shares your broker shows today, all your accounts together"><span role="status"></span></div></td>
-    <td class="n"><a href="/ledger/{{ sym }}">Ledger</a></td></tr>
+    <td class="n link-cell"><a href="/ledger/{{ sym }}">Ledger</a></td></tr>
   {% endfor %}
 </table></div>
 {% for sym, r in held if r.missing_shares %}<div class="check">{{ status("error", sym) }}<div>In the red:
@@ -171,32 +171,32 @@
 {% endif %}
 
 <h2 id="tax-years">Tax years</h2>
-<div class="tablewrap"><table class="years">
-  <tr><th>Year</th><th class="n">Sales</th><th class="n">Net gain/(loss)</th><th class="n">Estimated tax</th><th>Status</th><th>To look at</th><th></th></tr>
+<div class="tablewrap stack"><table class="years">
+  <tr class="heads"><th>Year</th><th class="n">Sales</th><th class="n">Net gain/(loss)</th><th class="n">Estimated tax</th><th>Status</th><th>To look at</th><th></th></tr>
   {% for y in year_cards %}{% set g = gains|selectattr("year", "equalto", y.year)|first %}{% set changes = y.filed.changes if y.filed else [] %}
   {% set shown = y.issues|selectattr("level", "equalto", "error")|list if y.filed else y.issues %}
-  <tr><td><a class="year" href="/years/{{ y.year }}">{{ y.year }}</a></td><td class="n">{{ g.sales if g else "—" }}</td>
-    <td class="n {{ 'neg' if g and g.gain < 0 }}"><b>{{ g.gain|money if g else "—" }}</b></td><td class="n">{{ g.est_tax|money if g else "—" }}</td>
-    <td>{% if changes %}{{ status("warn", "Changed since filed") }}{% elif y.filed %}{{ status("ok", (y.status ~ " " ~ y.filed.date)|trim) }}{% else %}<span class="pill gray">{{ y.status }}</span>{% endif %}</td>
-    <td>{% if changes %}{% set c = changes[0] %}<div><b>{{ c.label }}</b>: filed C${{ c.filed|money }}, now C${{ c.now|money }}</div>
+  <tr><td><a class="year" href="/years/{{ y.year }}">{{ y.year }}</a></td><td class="n"><span class="cell-label">Sales</span>{{ g.sales if g else "—" }}</td>
+    <td class="n {{ 'neg' if g and g.gain < 0 }}"><span class="cell-label">Net gain/(loss)</span><b>{{ g.gain|money if g else "—" }}</b></td><td class="n"><span class="cell-label">Estimated tax</span>{{ g.est_tax|money if g else "—" }}</td>
+    <td class="status-cell">{% if changes %}{{ status("warn", "Changed since filed") }}{% elif y.filed %}{{ status("ok", (y.status ~ " " ~ y.filed.date)|trim) }}{% else %}<span class="pill gray">{{ y.status }}</span>{% endif %}</td>
+    <td class="look-cell{{ ' none' if not (changes or shown or (y.t1135 and not y.t1135.said)) }}">{% if changes %}{% set c = changes[0] %}<div><b>{{ c.label }}</b>: filed C${{ c.filed|money }}, now C${{ c.now|money }}</div>
       <div class="note">You may need to amend your return.</div>
       <button type="button" class="small" data-post="/api/years/{{ y.year }}/keep" data-confirm="Use the new numbers as the ones on file? Do this once you've amended your return, or if the change doesn't matter.">Keep the new numbers</button>{% endif %}
       {% set to_file = y.t1135 and not y.t1135.said %}{% if to_file %}<span class="pill yellow privacy-keep">{{ icon("alert") }}T1135 probably required</span>{% endif %}
       {% if shown %}{% if y.level == "error" %}{{ status("error", "Needs fixing") }}{% else %}{{ status("warn", "To review") }}{% endif %}
       {% for i in shown[:2] %}<div class="note">• {{ i.title }}</div>{% endfor %}{% if shown|length > 2 %}<div class="note">• <a href="/years/{{ y.year }}">{{ shown|length - 2 }} more</a></div>{% endif %}{% endif %}
       {% if not (changes or to_file or shown) %}<span class="muted">{{ y.empty if y.empty.startswith("Nothing") else "Nothing" }}</span>{% endif %}</td>
-    <td class="n nowrap"><a href="/years/{{ y.year }}">Details →</a></td></tr>
+    <td class="n nowrap link-cell"><a href="/years/{{ y.year }}">Details →</a></td></tr>
   {% endfor %}
 </table></div>
 <p class="muted" style="font-size:12px">Estimated tax is a rough guide: {{ (settings.inclusion_rate|float * 100)|round|int }}% of the gain × {{ (settings.marginal_rate|float * 100)|round(2) }}%, your marginal rate from Settings. Proceeds, ACB, fees and denied losses are on each year's page.</p>
 
 <h2>Recent imports</h2>
-<div class="tablewrap"><table>
-  <tr><th>When</th><th>File</th><th>Type</th><th>Status</th><th class="n">Added</th></tr>
+<div class="tablewrap stack"><table class="files">
+  <tr class="heads"><th>When</th><th>File</th><th>Type</th><th>Status</th><th class="n">Added</th></tr>
   {% for i in imports %}<tr><td>{{ i.created[:16].replace("T", " ") }}</td>
     <td>{% if i.status == "staged" %}<a href="/import/{{ i.id }}?from=dashboard">{{ i.filename }}</a>{% else %}<a href="/documents/{{ i.doc }}" target="_blank">{{ i.filename }}</a>{% endif %}</td>
     <td>{{ i.format }}</td><td>{% if i.status == "staged" %}{{ status("warn", "Waiting for review") }}{% else %}{{ i.status }}{% endif %}</td>
-    <td class="n">{{ i.added|length }}</td></tr>
+    <td class="n"><span class="cell-label">Added</span>{{ i.added|length }}</td></tr>
   {% else %}<tr><td colspan="5" class="muted">Nothing imported yet. <a href="/import">Import a file</a>.</td></tr>{% endfor %}
 </table></div>
 {% endif %}

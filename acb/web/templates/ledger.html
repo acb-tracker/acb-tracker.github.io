@@ -8,7 +8,7 @@
   <b>Denied loss → added to ACB</b>, amount in "ACB Δ" and the notes). This replaces the "Reinvested Capital Gains
   Distribution" rows you needed as a workaround on AdjustedCostBase.ca.</p>
 {% for w in r.warnings %}<div class="check">{{ status("warn", "Note") }}<div>{{ w }}</div></div>{% endfor %}
-<div class="tablewrap"><table>
+<div class="tablewrap stack labels"><table class="ledger">
   <tr><th>Date</th><th>Event</th><th>Account</th><th class="n">Shares Δ</th><th class="n">Price / amount</th><th class="n">FX</th>
     <th>FX date</th><th class="n">ACB Δ</th><th class="n">Shares</th><th class="n">ACB</th><th class="n">ACB/share</th><th class="n">Gain/(loss)</th><th>Notes</th><th>Docs</th></tr>
   {% for x, fxd in rows %}{% set t = x.txn %}<tr>

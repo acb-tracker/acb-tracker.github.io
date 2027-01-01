@@ -28,7 +28,7 @@
   <div class="row" style="margin-top:8px"><a class="btn small" href="/history">See what changed</a>
     <button type="button" class="btn small" data-post="/api/years/{{ year }}/keep" data-confirm="Use the new numbers as the ones on file? Do this once you've amended your return, or if the change doesn't matter.">Keep the new numbers</button></div>
 </div>{% endif %}
-<div class="grid g4">
+<div class="grid g4 tiles">
   <div class="card tile"><div class="label">Net capital gain/(loss)</div><div class="value {{ 'neg' if g and g.gain < 0 }}">{{ g.gain|money if g else "0.00" }}</div></div>
   <div class="card tile"><div class="label">Taxable ({{ (settings.inclusion_rate|float * 100)|round|int }}%)</div><div class="value">{{ g.taxable|money if g else "0.00" }}</div></div>
   <div class="card tile"><div class="label">Est. tax @ {{ (settings.marginal_rate|float * 100)|round(2) }}%</div><div class="value">{{ g.est_tax|money if g else "0.00" }}</div><div class="hint">rough guide · <a href="/settings#province" title="Change it in Settings">{{ rate_from(settings) }}</a></div></div>
@@ -61,7 +61,7 @@
 </div>
 
 <h2 id="sales">Dispositions</h2>
-<div class="tablewrap"><table>
+<div class="tablewrap stack labels"><table class="sales">
   <tr><th>Security</th><th>Trade date</th><th>Settled</th><th class="n">Shares</th><th class="n">Proceeds</th><th class="n">ACB</th>
     <th class="n" title="Commissions and fees paid to sell (Schedule 3: outlays and expenses); they reduce the gain">Selling fees (outlays)</th><th class="n">Before SL</th><th class="n">Superficial denied</th><th class="n">Reported gain</th><th>Flags</th></tr>
   {% for s, d in disp %}<tr>
@@ -78,7 +78,7 @@
 </table></div>
 
 <h2 id="income">Dividend income &amp; foreign tax</h2>
-<div class="tablewrap"><table>
+<div class="tablewrap stack labels"><table class="income">
   <tr><th>Security</th><th>Type</th><th class="n">Gross (original)</th><th class="n">Gross CAD</th><th class="n">Foreign tax withheld CAD</th></tr>
   {% for l in inc %}<tr><td>{{ l.symbol }}</td><td>{{ l.dividend_type }}</td><td class="n">{{ l.gross_orig|money }} {{ l.currency }}</td>
     <td class="n">{{ l.gross_cad|money }}</td><td class="n">{{ l.withheld_cad|money }}</td></tr>

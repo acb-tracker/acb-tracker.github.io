@@ -41,7 +41,7 @@
   <span class="muted">with hints for each type (buy, sell, RSU vest, ESPP, dividend, DRIP, split, return of capital…)</span></p>
 
 {% if coverage %}<h2>Your data so far</h2>
-<div class="tablewrap"><table>
+<div class="tablewrap stack labels"><table class="coverage">
   <tr><th>Account</th><th>From</th><th>To</th><th class="n">Transactions</th></tr>
   {% for acc, c in coverage %}<tr><td>{{ acc }}</td><td class="nowrap">{{ c[0] }}</td><td class="nowrap">{{ c[1] }}</td><td class="n">{{ c[2] }}</td></tr>{% endfor %}
 </table></div>
@@ -49,7 +49,7 @@
 {% endif %}
 
 <h2 id="history">Imported files</h2>
-<div class="tablewrap"><table class="imported">
+<div class="tablewrap stack labels"><table class="imported">
   <tr><th>File</th><th>Type</th><th>Year</th><th>Status</th><th>Uploaded</th><th>Notes</th></tr>
   {% if waiting %}<tr class="group"><th colspan="6">Waiting for your review</th></tr>
   {% for i in waiting %}<tr class="waiting">

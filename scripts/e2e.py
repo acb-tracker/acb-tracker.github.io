@@ -160,7 +160,16 @@ def browser_edition(p) -> None:
         espp = pg.evaluate("fetch('/transactions').then(r => r.text())")
         check(re.search(r"paid US\$[\d.,]+ · market value US\$[\d.,]+ \(\d+% discount\)", espp) is not None,
               "ESPP purchases show the price paid and the market value")
+        pg.set_viewport_size({"width": 390, "height": 844})
+        pg.evaluate("acbGo('/transactions')")
+        event = pg.locator("tr.ev-row").first
+        event.wait_for(timeout=60_000)
+        cost = event.locator("td[data-label^='ACB']")
+        check(cost.is_hidden(), "phone: an event is a short card")
+        event.click()
+        check(cost.is_visible() and pg.locator("tr.ev-detail").first.is_visible(), "phone: a tap shows its cost change and broker rows")
         pg.set_viewport_size({"width": 1280, "height": 500})
+        check(cost.is_visible(), "computer: the cost change is always in the table")
         for link in ("/settings#backup", "/settings#about", "/import#history"):
             pg.evaluate("u => acbGo(u)", link)
             pg.wait_for_function(in_view, arg=link.split("#")[1], timeout=15_000)
