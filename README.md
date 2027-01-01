@@ -6,7 +6,9 @@ Tracks the **adjusted cost base (ACB)** and **capital gains** of shares held in 
 RSUs, ESPP, stocks and ETFs, in Canadian or US dollars. Drop in your broker's files, and it works out your numbers and
 explains each one.
 
-### ➡️ [Open the app](https://alexisrondeau.github.io/ACB-Tool/): free, nothing to install, no account
+### ➡️ [Open the app](https://acb-tracker.github.io/): free, nothing to install, no account
+
+*Used it at the old address? Your data is still there: [open it](https://alexisrondeau.github.io/ACB-Tool/) and follow the three steps at the top to move it.*
 
 Your files and numbers stay on your device. To look around first, choose **Or explore with demo data** on the welcome screen.
 
@@ -17,7 +19,7 @@ Your files and numbers stay on your device. To look around first, choose **Or ex
 
 ## Get started
 
-1. [Open the app](https://alexisrondeau.github.io/ACB-Tool/) in Chrome, Edge, Firefox or Safari, on a computer or a phone.
+1. [Open the app](https://acb-tracker.github.io/) in Chrome, Edge, Firefox or Safari, on a computer or a phone.
 2. Follow **Quick start** in the menu. Pick your province and brokers, and it shows which files to download and where to
    click on each broker's site.
 3. Drop the files in and review what was read. No new transaction is added until you accept it.

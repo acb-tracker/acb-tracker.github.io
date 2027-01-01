@@ -1,19 +1,19 @@
 # Technical guide
 
 For running the app on your own computer, using the command line, or contributing. To just use the app,
-[open it online](https://alexisrondeau.github.io/ACB-Tool/) and see the [README](../README.md).
+[open it online](https://acb-tracker.github.io/) and see the [README](../README.md).
 
 **On this page:** [Run it on your computer](#run-it-on-your-computer) · [Command line](#command-line) ·
 [For contributors](#for-contributors)
 
 ## Run it on your computer
 
-Most people don't need this: the [online app](https://alexisrondeau.github.io/ACB-Tool/) does the same job. This edition
+Most people don't need this: the [online app](https://acb-tracker.github.io/) does the same job. This edition
 keeps your data in a folder instead of a browser. It needs Python 3.11 or newer.
 
 ```bash
-git clone https://github.com/AlexisRondeau/ACB-Tool.git
-cd ACB-Tool
+git clone https://github.com/acb-tracker/acb-tracker.github.io.git
+cd acb-tracker.github.io
 pip install -e ".[web]"
 python3 -m acb.web            # then open http://localhost:8765
 ```
